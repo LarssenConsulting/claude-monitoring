@@ -8,7 +8,8 @@ config.local.php
 CLAUDE.local.md
 .claude/settings.local.json
 
-# Données locales : agrégats d'usage, certificats, scripts SQL, graphe de connaissances
+# Données locales : mémoire et agrégats d'usage, certificats, scripts SQL, graphe de connaissances
+_data/
 _cache/
 _ssl/
 _release/

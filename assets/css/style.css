@@ -203,6 +203,7 @@ thead th { color: var(--color-muted-foreground); font-size: .8rem; font-weight: 
 tbody th { font-weight: 500; }
 tbody tr { transition: background-color var(--ease); }
 tbody tr:hover { background: var(--color-muted); }
+tfoot th, tfoot td { border-top: 1px solid var(--color-border); border-bottom: 0; font-weight: 600; }
 .soft { color: var(--color-muted-foreground); }
 .nowrap { white-space: nowrap; }
 th.num, td.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -309,6 +310,23 @@ table.bars td.num, table.bars th.num { white-space: nowrap; }
 .facts.plain dt { color: var(--color-muted-foreground); font-size: .82rem; }
 .facts.plain dd { margin: 0; font-family: var(--font-mono); font-size: 1.3rem; font-weight: 600; }
 
+/* --- Choix d'une période --- */
+
+.range { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); font-size: .9rem; }
+.range label { display: flex; align-items: center; gap: var(--space-2); color: var(--color-muted-foreground); }
+.range input, .range button, .range a {
+  min-height: 36px; padding: 0 var(--space-3);
+  font: inherit; color: var(--color-foreground);
+  background: var(--color-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  transition: border-color var(--ease), background-color var(--ease);
+}
+.range input { font-family: var(--font-mono); font-size: .86rem; }
+.range button { cursor: pointer; font-weight: 500; background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+.range a { display: inline-flex; align-items: center; text-decoration: none; color: var(--color-muted-foreground); }
+.range a:hover, .range input:hover { border-color: var(--color-accent); color: var(--color-foreground); }
+.range a[aria-current] { color: var(--color-accent-ink); border-color: currentColor; }
+.period { margin: 0 0 var(--space-3); font-size: .95rem; }
+
 /* --- Sessions en direct --- */
 
 .live { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: var(--space-3); align-items: start; }
@@ -316,6 +334,7 @@ table.bars td.num, table.bars th.num { white-space: nowrap; }
 .session { min-width: 0; padding: var(--space-4); background: var(--color-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
 .session.busy { border-color: var(--color-accent); }
 .session h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: .98rem; font-weight: 600; overflow-wrap: anywhere; }
+.session h3 .tag { margin-left: 0; }
 .session h4 { margin: var(--space-4) 0 var(--space-1); color: var(--color-muted-foreground); font-size: .82rem; font-weight: 500; }
 .session .facts.plain { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; }
 .session .facts.plain dd { font-size: 1.05rem; }
@@ -362,7 +381,7 @@ footer { padding: 0 0 var(--space-6); color: var(--color-muted-foreground); font
   .topbar-main { flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; }
   .brand { flex: 1; }
   .search { flex: 1 1 100%; }
-  .pages a, .sections a { min-height: 44px; }
+  .pages a, .sections a, .range input, .range button, .range a { min-height: 44px; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   main > section { padding: var(--space-4); }
   .items { grid-template-columns: 1fr; }

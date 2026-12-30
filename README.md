@@ -18,18 +18,18 @@ Les pages lisent directement le dossier `~/.claude` de votre ordinateur à chaqu
 
 - un calendrier des messages envoyés par jour, et leur répartition par heure ;
 - les projets où vous sollicitez le plus Claude ;
-- les tokens par jour, par modèle et par projet ;
+- les tokens par jour, par modèle et par projet, et leur coût équivalent aux tarifs de l'API, sur tout l'historique ou entre deux dates de votre choix ;
 - les outils et les skills les plus utilisés.
 
 **Live** (`/live.php`)
 
-- une carte par session Claude Code ouverte sur l'ordinateur, avec son état (en activité ou en attente), son dossier, sa durée, son modèle et la taille de son contexte ;
+- une carte par session Claude Code ouverte sur l'ordinateur, avec son état (en activité ou en attente), une étiquette « automatique » quand elle a été lancée par un programme (un hook, un script) et non depuis un terminal, son dossier, sa durée, son modèle et la taille de son contexte ;
 - les derniers outils que Claude y a appelés, avec l'heure, et celui qui est en cours ;
 - une mise à jour automatique toutes les deux secondes, suspendue quand l'onglet n'est pas visible.
 
 ## Prérequis
 
-- PHP 8.0 ou plus récent, sans extension particulière ;
+- PHP 8.0 ou plus récent, avec l'extension PDO SQLite (incluse par défaut dans PHP) ;
 - macOS ou Linux (non testé sous Windows) ;
 - un serveur web qui tourne sous votre compte utilisateur, pour pouvoir lire `~/.claude`.
 
@@ -75,11 +75,11 @@ Avec `php -S 127.0.0.1:8000`, ce fichier est inutile.
 
 ## À savoir
 
-- **Tokens** : ils sont calculés à partir des transcriptions de `~/.claude/projects`, que Claude Code efface avec le temps. La période couverte est donc limitée, souvent à quelques semaines. Les sessions reprises ou dupliquées peuvent être comptées deux fois.
-- **Coûts** : aucun montant n'est affiché.
+- **Tokens** : ils sont calculés à partir des transcriptions de `~/.claude/projects`, que Claude Code efface avec le temps. La page garde leurs chiffres en mémoire (voir ci-dessous), mais seulement à partir du jour où elle les a lus : ce qui a été effacé avant est perdu, et la mémoire ne se remplit que lorsque la page d'usage est affichée. Les sessions reprises ou dupliquées peuvent être comptées deux fois.
+- **Coût équivalent API** : c'est ce qu'auraient coûté vos tokens facturés à l'unité, d'après une grille de tarifs publics de l'API Claude inscrite dans `_inc/usage.php` avec sa date de relevé. Les montants sont affichés en euros, avec le montant en dollars entre parenthèses ; la conversion utilise un cours de la Banque centrale européenne inscrit au même endroit, lui aussi daté. Ce n'est pas une facture : avec un abonnement, vous ne payez pas ce montant. La grille et le cours sont à mettre à jour à la main quand ils changent, et un modèle qui n'y figure pas est signalé sur la page. Le calcul ignore le mode rapide, les recherches web facturées à la requête et le tarif majoré de Haiku 5.5 au-delà de 100 000 tokens par requête.
 - **Éléments intégrés** : les skills, agents et commandes fournis par Claude Code lui-même (`/init`, Explore, Plan…) n'apparaissent pas, car ils ne sont pas stockés dans `~/.claude`.
 - **Sessions en direct** : la page Live s'appuie sur `~/.claude/sessions`, un dossier interne de Claude Code dont le format n'est pas documenté et peut changer d'une version à l'autre. Elle n'a été vérifiée qu'avec des sessions lancées en ligne de commande, et ne détaille pas l'activité propre des sous-agents.
-- **Cache** : pour ne pas relire toutes les transcriptions à chaque affichage, la page d'usage enregistre ses calculs dans un dossier `_cache/` créé **à côté** du dossier du dépôt, donc hors de la racine web. Vous pouvez le supprimer : il se recrée. S'il ne peut pas être créé, la page fonctionne quand même, plus lentement.
+- **Mémoire d'usage** : la page d'usage enregistre les tokens et les appels d'outils de chaque transcription dans une base SQLite, `_data/usage.sqlite`, créée **à côté** du dossier du dépôt, donc hors de la racine web. Elle sert à ne pas relire toutes les transcriptions à chaque affichage, et surtout à conserver les chiffres des transcriptions que Claude Code efface. **Ne la supprimez pas** si vous tenez à votre historique : elle se recrée, mais vide de tout ce qui a disparu du disque. Elle contient des chemins de dossiers et des compteurs, jamais vos messages. Comptez quelques centaines de Ko par mois d'utilisation. Si elle ne peut pas être créée, la page fonctionne quand même, plus lentement et sans mémoire.
 
 ## Organisation du code
 
@@ -93,7 +93,7 @@ _inc/live.php        Sessions ouvertes et derniers outils appelés
 _inc/charts.php      Graphiques SVG générés côté serveur
 _inc/view.php        En-tête commun et fonctions d'affichage
 assets/css/style.css Styles, thème clair et sombre
-assets/js/app.js     Recherche dans la page, mise à jour de la page Live
+assets/js/app.js     Recherche dans la page, recalcul de la section Tokens, mise à jour de la page Live
 ```
 
 Le fichier `CLAUDE.md` décrit le fonctionnement interne pour qui veut modifier le code avec Claude Code.

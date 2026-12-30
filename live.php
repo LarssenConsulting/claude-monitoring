@@ -45,12 +45,12 @@ $sectionLinks = ['#sessions' => 'Sessions'];
 <main class="wrap">
   <section id="sessions" data-live>
     <h2>Sessions ouvertes<span class="total"><?= count($sessions) ?></span></h2>
-    <p class="lede">Une carte par session, celles en activité d'abord. Seuls les noms des outils sont affichés : ni vos messages, ni les commandes, ni les fichiers.</p>
+    <p class="lede">Une carte par session, celles en activité d'abord. Seuls les noms des outils sont affichés : ni vos messages, ni les commandes, ni les fichiers. Une session « automatique » a été lancée par un programme (un hook, un script) et non depuis un terminal.</p>
     <?php if ($sessions): ?>
     <div class="live">
       <?php foreach ($sessions as $session): ?>
       <article class="session <?= e($session['status']) ?>">
-        <h3><span class="state"><?= e($states[$session['status']]) ?></span> <code><?= e($session['project'] !== '' ? $session['project'] : 'Dossier inconnu') ?></code></h3>
+        <h3><span class="state"><?= e($states[$session['status']]) ?></span><?php if ($session['automatic']): ?><span class="tag">automatique</span><?php endif; ?> <code><?= e($session['project'] !== '' ? $session['project'] : 'Dossier inconnu') ?></code></h3>
         <dl class="facts plain">
           <?php if ($session['started']): ?><div><dt>Ouverte depuis</dt><dd><?= e(duration_fr($now - $session['started'])) ?></dd></div><?php endif; ?>
           <?php if ($session['written']): ?><div><dt>Dernière écriture il y a</dt><dd><?= e(duration_fr($now - $session['written'])) ?></dd></div><?php endif; ?>

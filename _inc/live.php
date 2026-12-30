@@ -33,12 +33,17 @@ function live_sessions(string $claude): array
             $transcript = (glob($claude . '/projects/*/' . $id . '.jsonl') ?: [''])[0];
         }
 
+        $activity = live_activity($transcript);
+        $entrypoint = is_string($data['entrypoint'] ?? null) ? $data['entrypoint'] : $activity['entrypoint'];
+
         $sessions[] = [
             'project' => $cwd !== '' ? short_path($cwd) : '',
             'status' => in_array($status, ['busy', 'idle'], true) ? $status : 'other',
             'started' => intdiv((int) ($data['startedAt'] ?? 0), 1000),
             'version' => preg_match('/^\d+(?:\.\d+){1,3}\z/', $version) ? $version : '',
-        ] + live_activity($transcript);
+            // Une session lancée par un programme (hook, script) passe par un SDK, pas par le terminal.
+            'automatic' => str_starts_with($entrypoint, 'sdk-'),
+        ] + $activity;
     }
     usort($sessions, static fn($a, $b) => [$b['status'] === 'busy', $b['written']] <=> [$a['status'] === 'busy', $a['written']]);
 
@@ -60,7 +65,7 @@ function process_alive(int $pid): bool
  */
 function live_activity(string $file): array
 {
-    $activity = ['written' => 0, 'model' => '', 'context' => 0, 'events' => []];
+    $activity = ['written' => 0, 'model' => '', 'context' => 0, 'entrypoint' => '', 'events' => []];
     $fh = $file !== '' ? @fopen($file, 'r') : false;
     if (!$fh) {
         return $activity;
@@ -75,6 +80,9 @@ function live_activity(string $file): array
     $events = [];
     while (($line = fgets($fh)) !== false) {
         $entry = json_decode($line, true);
+        if (is_string($entry['entrypoint'] ?? null)) {
+            $activity['entrypoint'] = $entry['entrypoint'];
+        }
         $message = $entry['message'] ?? null;
         if (!is_array($message) || !empty($entry['isSidechain']) || !is_array($message['content'] ?? null)) {
             continue;

@@ -20,6 +20,12 @@ function short_number($number): string
     return (string) round($number);
 }
 
+/** 1234.5 -> « 1 235 $ » ; 12.3 -> « 12,30 $ ». */
+function money_fr(float $amount, string $symbol = '$'): string
+{
+    return number_format($amount, $amount < 100 ? 2 : 0, ',', "\u{202F}") . "\u{00A0}" . $symbol;
+}
+
 function nice_max(float $max): float
 {
     if ($max <= 0) {

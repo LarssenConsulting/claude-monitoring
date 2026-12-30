@@ -66,6 +66,63 @@
   openTarget();
 })();
 
+// Page Usage : quand la période change, recalcule les sections Tokens et Outils sur place,
+// sans recharger la page ni la faire défiler.
+
+(function () {
+  'use strict';
+
+  if (!document.querySelector('form.range')) {
+    return;
+  }
+
+  function load(url, focus) {
+    fetch(url, { cache: 'no-store' })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error(String(response.status));
+        }
+        return response.text();
+      })
+      .then(function (html) {
+        var next = new DOMParser().parseFromString(html, 'text/html');
+        ['tokens', 'outils'].forEach(function (id) {
+          var fresh = next.getElementById(id);
+          var current = document.getElementById(id);
+          if (!fresh || !current) {
+            throw new Error(id);
+          }
+          current.replaceWith(document.importNode(fresh, true));
+        });
+        history.replaceState(null, '', url);
+        // L'élément activé vient d'être remplacé : on rend le focus à son équivalent.
+        var target = document.querySelector(focus);
+        if (target) {
+          target.focus({ preventScroll: true });
+        }
+      })
+      .catch(function () {
+        location.href = url;
+      });
+  }
+
+  document.addEventListener('submit', function (event) {
+    var form = event.target.closest('form.range');
+    if (form) {
+      event.preventDefault();
+      load('usage.php?' + new URLSearchParams(new FormData(form)).toString() + '#tokens', 'form.range button');
+    }
+  });
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('.range a');
+    if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+      event.preventDefault();
+      load(link.getAttribute('href'), '.range a[href="' + link.getAttribute('href') + '"]');
+    }
+  });
+})();
+
 // Page Live : redemande la page toutes les deux secondes et remplace les blocs qui changent.
 // Rien n'est demandé tant que l'onglet est masqué.
 
